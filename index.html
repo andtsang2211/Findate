@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>FinDate — Where Portfolios Meet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+/* ═══════════════════════════════════════════════════
+   RESET + TOKENS
+═══════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:    #08080B;
+  --bg2:   #0E0E14;
+  --bg3:   #141420;
+  --bg4:   #1A1A28;
+  --bg5:   #20202E;
+  --b1:    #1E1E2C;
+  --b2:    #28283A;
+  --b3:    #343448;
+  --gold:  #C8A84C;
+  --g2:    #E4C468;
+  --gd:    #6A5420;
+  --gmute: rgba(200,168,76,.12);
+  --green: #3E9E6A;
+  --red:   #C04848;
+  --ink:   #E0DAD0;
+  --i2:    #888070;
+  --i3:    #484440;
+  --i4:    #282420;
+  --white: #FFFFFF;
+  --r-sm:  6px;
+  --r-md:  12px;
+  --r-lg:  20px;
+  --r-xl:  28px;
+  --r-full:9999px;
+  --ff-d:  'Cormorant Garamond',Georgia,serif;
+  --ff-s:  'DM Sans',system-ui,sans-serif;
+  --ff-m:  'JetBrains Mono',monospace;
+  --ease:  cubic-bezier(.4,0,.2,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+html,body{
+  background:var(--bg);color:var(--ink);
+  font-family:var(--ff-s);min-height:100vh;
+  overflow:hidden;height:100%;
+}
+button{font-family:var(--ff-s);cursor:pointer;border:none;background:none;color:inherit;outline:none}
+input{font-family:var(--ff-s);outline:none;border:none}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:99px}
+
+/* ═══════════════════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════════════════ */
+#app{
+  display:flex;flex-direction:column;
+  height:100vh;height:100dvh;
+  max-width:430px;margin:0 auto;
+  background:var(--bg);
+  position:relative;overflow:hidden;
+  box-shadow:0 0 80px rgba(0,0,0,.8);
+}
+
+/* ─── TOP BAR ─── */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px 12px;
+  border-bottom:1px solid var(--b1);
+  flex-shrink:0;
+  position:relative;z-index:10;
+}
+.topbar-logo{
+  font-family:var(--ff-d);font-size:24px;font-weight:700;
+  color:var(--gold);letter-spacing:-.02em;line-height:1;
+}
+.topbar-logo span{font-style:italic;font-weight:300}
+.topbar-actions{display:flex;gap:8px;align-items:center}
+.icon-btn{
+  width:34px;height:34px;border-radius:var(--r-full);
+  display:flex;align-items:center;justify-content:center;
+  background:var(--bg3);border:1px solid var(--b2);
+  font-size:15px;cursor:pointer;transition:all .15s;
+  position:relative;
+}
+.icon-btn:hover{border-color:var(--b3);background:var(--bg4)}
+.notif-dot{
+  position:absolute;top:4px;right:4px;
+  width:7px;height:7px;border-radius:50%;
+  background:var(--red);border:1.5px solid var(--bg);
+}
+
+/* ─── SCREEN (scrollable content area) ─── */
+.screen{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  display:none;flex-direction:column;
+}
+.screen.active{display:flex}
+
+/* ─── BOTTOM NAV ─── */
+.bottomnav{
+  display:flex;align-items:stretch;
+  border-top:1px solid var(--b1);
+  background:rgba(8,8,11,.85);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  flex-shrink:0;padding-bottom:env(safe-area-inset-bottom);
+}
+.nav-tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:10px 0 8px;gap:4px;
+  cursor:pointer;transition:all .15s var(--ease);
+  position:relative;
+}
+.nav-tab .nav-icon{
+  font-size:20px;transition:transform .2s var(--spring);
+}
+.nav-tab:hover .nav-icon{transform:translateY(-2px)}
+.nav-tab .nav-label{
+  font-size:9px;font-weight:600;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--i3);transition:color .15s;
+}
+.nav-tab.active .nav-icon{transform:translateY(-2px) scale(1.1)}
+.nav-tab.active .nav-label{color:var(--gold)}
+.nav-tab .nav-bar{
+  position:absolute;top:0;left:25%;right:25%;height:2px;
+  background:var(--gold);border-radius:0 0 2px 2px;
+  transform:scaleX(0);transition:transform .2s var(--spring);
+}
+.nav-tab.active .nav-bar{transform:scaleX(1)}
+.nav-badge{
+  position:absolute;top:8px;right:22%;
+  background:var(--red);color:#fff;
+  font-size:8px;font-weight:800;
+  width:14px;height:14px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  border:1.5px solid var(--bg);
+}
+
+/* ═══════════════════════════════════════════════════
+   SCREEN: DISCOVER
+═══════════════════════════════════════════════════ */
+#screen-discover{
+  align-items:center;
+  padding:16px 0 0;
+  background:
+    radial-gradient(ellipse 80% 40% at 50% 0%,rgba(200,168,76,.07) 0%,transparent 60%),
+    var(--bg);
+}
+.filter-row{
+  display:flex;gap:7px;
+  padding:0 20px 14px;
+  width:100%;overflow-x:auto;scrollbar-width:none;
+}
+.filter-row::-webkit-scrollbar{display:none}
+.filter-chip{
+  padding:5px 14px;border-radius:var(--r-full);
+  border:1px solid var(--b2);background:var(--bg3);
+  font-size:11px;font-weight:600;color:var(--i2);
+  white-space:nowrap;cursor:pointer;transition:all .15s;
+  flex-shrink:0;
+}
+.filter-chip:hover{border-color:var(--b3);color:var(--ink)}
+.filter-chip.active{
+  border-color:var(--gd);background:rgba(106,84,32,.25);color:var(--gold);
+}
+
+/* ─── DECK ─── */
+.deck{
+  flex:1;position:relative;width:100%;
+  display:flex;align-items:flex-start;justify-content:center;
+  overflow:hidden;
+}
+.card-wrap{
+  position:absolute;
+  width:calc(100% - 40px);
+  top:0;
+  user-select:none;
+  touch-action:none;
+  transform-origin:50% 100%;
+}
+.profile-card{
+  width:100%;
+  border-radius:var(--r-xl);
+  overflow:hidden;
+  position:relative;
+  background:var(--bg3);
+  box-shadow:0 20px 80px rgba(0,0,0,.7);
+  cursor:grab;
+}
+.profile-card:active{cursor:grabbing}
+.card-img{
+  width:100%;aspect-ratio:3/4;object-fit:cover;
+  display:block;
+}
+.card-gradient{
+  position:absolute;inset:0;
+  background:linear-gradient(to bottom,
+    transparent 35%,
+    rgba(8,8,11,.5) 60%,
+    rgba(8,8,11,.95) 85%,
+    var(--bg) 100%
+  );
+}
+.card-top{
+  position:absolute;top:0;left:0;right:0;
+  display:flex;justify-content:space-between;align-items:flex-start;
+  padding:14px;
+}
+.verified-badge{
+  display:flex;align-items:center;gap:4px;
+  padding:4px 10px;border-radius:var(--r-full);
+  background:rgba(8,8,11,.6);
+  border:1px solid rgba(255,255,255,.1);
+  font-size:10px;font-weight:600;color:var(--green);
+}
+.compat-badge{
+  padding:4px 10px;border-radius:var(--r-full);
+  border:1px solid;
+  font-size:10px;font-weight:700;
+}
+.card-bottom{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:14px;display:flex;flex-direction:column;gap:6px;
+}
+.card-name{
+  font-size:24px;font-weight:800;color:var(--white);
+  letter-spacing:-.02em;line-height:1;
+}
+.card-job{font-size:12px;color:var(--i2);font-weight:500}
+.card-city{font-size:11px;color:var(--i3)}
+.card-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.archetype-pill,.risk-pill{
+  display:flex;align-items:center;gap:4px;
+  padding:3px 10px;border-radius:var(--r-full);
+  border:1px solid;font-size:10px;font-weight:600;
+}
+.card-bio{
+  font-size:12px;color:var(--i2);line-height:1.6;
+  display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden;
+}
+
+/* swipe labels */
+.swipe-label{
+  position:absolute;top:28%;
+  padding:8px 16px;border-radius:var(--r-sm);
+  border:2.5px solid;font-size:20px;font-weight:900;
+  letter-spacing:.12em;opacity:0;pointer-events:none;
+  transform:rotate(-18deg);transition:opacity .05s;
+}
+.label-like{left:14px;color:var(--green);border-color:var(--green);background:rgba(8,8,11,.5);transform:rotate(-18deg)}
+.label-nope{right:14px;color:var(--red);border-color:var(--red);background:rgba(8,8,11,.5);transform:rotate(18deg)}
+.label-super{top:40%;left:50%;transform:translateX(-50%);color:var(--gold);border-color:var(--gold);background:rgba(8,8,11,.5);letter-spacing:.16em}
+
+/* action buttons */
+.action-btns{
+  display:flex;align-items:center;justify-content:center;
+  gap:20px;padding:16px 0 12px;flex-shrink:0;
+}
+.action-btn{
+  display:flex;align-items:center;justify-content:center;
+  border-radius:50%;background:var(--bg3);border:1.5px solid;
+  font-size:20px;transition:all .18s var(--spring);cursor:pointer;
+}
+.action-btn:hover{transform:scale(1.1) translateY(-3px)}
+.action-btn:active{transform:scale(.95)}
+.btn-nope{width:54px;height:54px;border-color:rgba(192,72,72,.4);color:var(--red)}
+.btn-super{width:44px;height:44px;border-color:rgba(200,168,76,.4);color:var(--gold)}
+.btn-like{width:54px;height:54px;border-color:rgba(62,158,106,.4);color:var(--green)}
+.btn-nope:hover{background:rgba(192,72,72,.12)}
+.btn-super:hover{background:rgba(200,168,76,.12)}
+.btn-like:hover{background:rgba(62,158,106,.12)}
+
+/* empty state */
+.deck-empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;padding:40px 32px;text-align:center;height:100%;
+}
+.deck-empty-emoji{font-size:52px;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.deck-empty-title{font-size:22px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.deck-empty-sub{font-size:14px;color:var(--i2);line-height:1.7}
+
+/* ═══════════════════════════════════════════════════
+   MATCH MODAL
+═══════════════════════════════════════════════════ */
+.match-overlay{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(8,8,11,.94);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity .3s;
+  padding:20px;
+}
+.match-overlay.show{opacity:1;pointer-events:all}
+.match-modal{
+  width:100%;max-width:380px;
+  background:var(--bg3);
+  border:1px solid var(--b2);
+  border-radius:var(--r-xl);
+  padding:32px 24px;
+  text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  transform:scale(.85);
+  transition:transform .3s var(--spring);
+  position:relative;overflow:hidden;
+}
+.match-overlay.show .match-modal{transform:scale(1)}
+.match-modal-line{
+  position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.match-title{
+  font-family:var(--ff-d);
+  font-size:42px;font-weight:700;font-style:italic;
+  color:var(--gold);letter-spacing:-.02em;line-height:1;
+}
+.match-sub{font-size:14px;color:var(--i2);line-height:1.6}
+.match-avatars{
+  display:flex;align-items:center;gap:14px;
+  margin:4px 0;
+}
+.match-avatar{
+  width:82px;height:82px;border-radius:50%;object-fit:cover;
+  border:3px solid var(--gold);
+}
+.match-heart{font-size:28px;animation:heartbeat 1s ease infinite}
+@keyframes heartbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+.match-icebreaker{
+  font-size:13px;color:var(--i2);font-style:italic;
+  line-height:1.6;padding:10px 14px;
+  background:var(--bg4);border-radius:var(--r-md);
+  border:1px solid var(--b1);width:100%;
+}
+.match-btns{display:flex;flex-direction:column;gap:9px;width:100%}
+.btn-primary{
+  padding:14px;border-radius:var(--r-full);
+  background:linear-gradient(135deg,var(--gd),var(--gold));
+  color:var(--bg);font-size:14px;font-weight:700;
+  letter-spacing:.04em;
+  box-shadow:0 6px 30px rgba(200,168,76,.28);
+  transition:transform .15s,box-shadow .15s;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 40px rgba(200,168,76,.38)}
+.btn-ghost{font-size:13px;color:var(--i2);padding:8px;transition:color .15s}
+.btn-ghost:hover{color:var(--ink)}
+
+/* particles */
+.particles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.particle{
+  position:absolute;top:50%;left:50%;
+  font-size:18px;opacity:0;
+  animation:burst 1.2s ease both;
+}
+@keyframes burst{
+  0%{transform:translate(-50%,-50%) scale(0);opacity:0}
+  30%{opacity:1}
+  100%{opacity:0}
+}
+
+/* ═══════════════════════════════════════════════════
+   SCREEN: MATCHES
+═══════════════════════════════════════════════════ */
+#screen-matches{padding:0 0 20px}
+.screen-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px 12px;
+}
+.screen-title{
+  font-size:24px;font-weight:800;color:var(--ink);letter-spacing:-.03em;
+}
+.section{margin-bottom:20px}
+.section-label{
+  font-size:9px;font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--i3);
+  padding:0 20px 10px;
+  display:flex;align-items:center;gap:8px;
+}
+.count-pill{
+  font-size:9px;font-weight:700;color:var(--gold);
+  padding:2px 7px;border-radius:var(--r-full);
+  background:var(--gmute);border:1px solid rgba(200,168,76,.25);
+}
+/* liked you row */
+.liked-scroll{
+  display:flex;gap:12px;padding:0 20px;
+  overflow-x:auto;scrollbar-width:none;
+}
+.liked-scroll::-webkit-scrollbar{display:none}
+.liked-item{display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0}
+.liked-img-wrap{position:relative;width:72px;height:72px}
+.liked-img{width:72px;height:72px;border-radius:50%;object-fit:cover}
+.liked-blur{
+  position:absolute;inset:0;border-radius:50%;
+  background:rgba(8,8,11,.7);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;backdrop-filter:blur(3px);
+}
+.liked-name{font-size:11px;font-weight:600;color:var(--i2);text-align:center;width:70px}
+.liked-pct{font-size:10px;color:var(--gold);font-weight:700}
+/* match grid */
+.match-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:12px;padding:0 20px;
+}
+.match-card{
+  border-radius:var(--r-lg);overflow:hidden;
+  position:relative;cursor:pointer;
+  aspect-ratio:.8;
+  transition:transform .2s var(--spring);
+}
+.match-card:hover{transform:scale(1.02)}
+.match-card img{width:100%;height:100%;object-fit:cover;display:block}
+.match-card-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(8,8,11,.9) 0%,transparent 50%);
+}
+.match-card-info{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:10px;display:flex;flex-direction:column;gap:3px;
+}
+.match-card-name{font-size:14px;font-weight:700;color:var(--white)}
+.match-card-job{font-size:10px;color:var(--i2)}
+.match-card-pct{
+  font-size:9px;font-weight:700;padding:2px 7px;
+  border-radius:var(--r-full);border:1px solid;
+  align-self:flex-start;margin-top:2px;
+}
+.new-badge{
+  position:absolute;top:8px;right:8px;
+  background:var(--gd);padding:2px 7px;
+  border-radius:var(--r-full);
+  font-size:8px;font-weight:800;color:var(--gold);letter-spacing:.08em;
+}
+
+/* ═══════════════════════════════════════════════════
+   SCREEN: MESSAGES
+═══════════════════════════════════════════════════ */
+#screen-messages{padding:0}
+.new-matches-row{
+  display:flex;gap:12px;padding:0 20px 16px;
+  overflow-x:auto;scrollbar-width:none;
+  border-bottom:1px solid var(--b1);
+  margin-bottom:4px;
+}
+.new-matches-row::-webkit-scrollbar{display:none}
+.nm-item{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;cursor:pointer}
+.nm-ring{
+  border-radius:50%;padding:2px;
+  border:2px solid var(--gd);
+  transition:border-color .15s;
+}
+.nm-item:hover .nm-ring{border-color:var(--gold)}
+.nm-img{width:52px;height:52px;border-radius:50%;object-fit:cover;display:block}
+.nm-name{font-size:10px;color:var(--i2);font-weight:500;text-align:center;width:58px}
+/* conv rows */
+.conv-row{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 20px;cursor:pointer;
+  border-bottom:1px solid var(--b1);
+  transition:background .12s;
+}
+.conv-row:hover{background:var(--bg2)}
+.conv-avatar-wrap{position:relative;flex-shrink:0}
+.conv-img{width:52px;height:52px;border-radius:50%;object-fit:cover}
+.online-dot{
+  position:absolute;bottom:1px;right:1px;
+  width:12px;height:12px;border-radius:50%;
+  border:2px solid var(--bg);
+}
+.conv-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.conv-top{display:flex;justify-content:space-between;align-items:center}
+.conv-name{font-size:14px;font-weight:700;color:var(--ink)}
+.conv-time{font-size:10px;color:var(--i3)}
+.conv-preview{font-size:13px;color:var(--i2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv-typing{font-size:13px;color:var(--gold);font-style:italic}
+.conv-meta{display:flex;justify-content:space-between;align-items:center}
+.conv-job{font-size:10px;color:var(--i3);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conv-right{display:flex;align-items:center;gap:6px}
+.unread-badge{
+  width:17px;height:17px;border-radius:50%;
+  background:var(--gold);color:var(--bg);
+  font-size:9px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+}
+.conv-compat{font-size:10px;color:var(--gold);font-weight:700}
+
+/* ═══════════════════════════════════════════════════
+   SCREEN: CHAT
+═══════════════════════════════════════════════════ */
+#screen-chat{padding:0;overflow:hidden}
+.chat-header{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 16px;
+  border-bottom:1px solid var(--b1);
+  flex-shrink:0;
+}
+.chat-back{
+  font-size:22px;color:var(--ink);cursor:pointer;
+  padding:4px;transition:color .15s;
+}
+.chat-back:hover{color:var(--gold)}
+.chat-profile{display:flex;align-items:center;gap:10px;flex:1;cursor:pointer}
+.chat-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.chat-name{font-size:15px;font-weight:700;color:var(--ink)}
+.chat-status{font-size:11px;color:var(--i3)}
+.chat-status.online{color:var(--green)}
+.match-banner{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 16px;
+  background:var(--bg2);border-bottom:1px solid var(--b1);
+  flex-shrink:0;
+}
+.match-banner-emoji{font-size:14px}
+.match-banner-text{font-size:11px;color:var(--i3);line-height:1.4;flex:1}
+.match-banner-highlight{color:var(--gold);font-weight:600}
+.chat-msgs{
+  flex:1;overflow-y:auto;
+  display:flex;flex-direction:column;
+  padding:12px 0 8px;gap:3px;
+}
+.msg-wrap{
+  display:flex;
+  padding:0 14px;
+}
+.msg-wrap.own{justify-content:flex-end}
+.bubble{
+  max-width:78%;padding:10px 14px;
+  border-radius:18px;font-size:14px;line-height:1.5;
+}
+.bubble-other{
+  background:var(--bg4);border:1px solid var(--b1);
+  color:var(--ink);border-bottom-left-radius:4px;
+}
+.bubble-own{
+  background:var(--gd);color:var(--white);
+  border-bottom-right-radius:4px;
+}
+.stock-card{
+  background:var(--bg4);border:1px solid var(--b2);
+  border-radius:var(--r-md);padding:12px;
+  min-width:170px;display:flex;flex-direction:column;gap:4px;
+}
+.stock-top{display:flex;justify-content:space-between;align-items:center}
+.stock-sym{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:.02em}
+.stock-change-pill{
+  padding:2px 8px;border-radius:var(--r-full);
+  font-size:10px;font-weight:700;
+}
+.stock-name{font-size:10px;color:var(--i3)}
+.stock-price{font-size:18px;font-weight:800;color:var(--ink);margin-top:4px}
+.typing-wrap{padding:0 14px;margin-top:4px}
+.typing-bubble{
+  display:inline-flex;align-items:center;gap:4px;
+  background:var(--bg4);border:1px solid var(--b1);
+  padding:10px 14px;border-radius:18px;border-bottom-left-radius:4px;
+}
+.typing-dot{
+  width:6px;height:6px;border-radius:50%;background:var(--i3);
+  animation:tdot 1.2s ease infinite;
+}
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes tdot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+/* quick replies */
+.quick-replies{
+  display:flex;gap:7px;padding:8px 14px;
+  overflow-x:auto;scrollbar-width:none;flex-shrink:0;
+}
+.quick-replies::-webkit-scrollbar{display:none}
+.qr-chip{
+  padding:5px 12px;border-radius:var(--r-full);
+  border:1px solid var(--b2);background:var(--bg3);
+  font-size:11px;font-weight:500;color:var(--i2);
+  white-space:nowrap;cursor:pointer;transition:all .15s;
+  flex-shrink:0;
+}
+.qr-chip:hover{border-color:var(--gd);color:var(--gold)}
+/* input bar */
+.chat-input-bar{
+  display:flex;align-items:flex-end;gap:9px;
+  padding:10px 14px 12px;
+  border-top:1px solid var(--b1);background:var(--bg2);
+  flex-shrink:0;
+}
+.stock-share-btn{
+  width:36px;height:36px;border-radius:var(--r-md);
+  background:var(--bg4);border:1px solid var(--b2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;cursor:pointer;transition:all .15s;flex-shrink:0;
+}
+.stock-share-btn:hover{border-color:var(--gd)}
+#chat-input{
+  flex:1;background:var(--bg4);border:1px solid var(--b2);
+  border-radius:18px;padding:9px 14px;
+  color:var(--ink);font-size:14px;resize:none;
+  transition:border-color .15s;
+  max-height:90px;overflow-y:auto;
+}
+#chat-input:focus{border-color:var(--b3)}
+#chat-input::placeholder{color:var(--i3)}
+.send-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--gd);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;color:var(--gold);cursor:pointer;
+  transition:all .15s;flex-shrink:0;
+  opacity:.35;
+}
+.send-btn.active{opacity:1;transform:scale(1)}
+.send-btn.active:hover{transform:scale(1.1)}
+
+/* ═══════════════════════════════════════════════════
+   SCREEN: PROFILE
+═══════════════════════════════════════════════════ */
+#screen-profile{padding:0 0 20px}
+.profile-photo-wrap{
+  position:relative;height:260px;overflow:hidden;
+  margin-bottom:0;
+}
+.profile-photo-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.profile-photo-grad{
+  position:absolute;inset:0;
+  background:linear-gradient(to bottom,transparent 40%,var(--bg) 100%);
+}
+.profile-photo-info{
+  position:absolute;bottom:14px;left:20px;right:20px;
+}
+.profile-my-name{
+  font-size:26px;font-weight:800;color:var(--white);letter-spacing:-.02em;
+}
+.profile-my-job{font-size:13px;color:var(--i2);margin-top:2px}
+.profile-body{padding:0 20px;display:flex;flex-direction:column;gap:16px}
+.profile-completion{
+  background:var(--bg3);border-radius:var(--r-md);
+  border:1px solid var(--b1);padding:14px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.completion-top{display:flex;justify-content:space-between}
+.completion-label{font-size:12px;font-weight:600;color:var(--i2)}
+.completion-pct{font-size:12px;font-weight:700;color:var(--gold)}
+.completion-track{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.completion-fill{height:100%;background:var(--gold);border-radius:2px;width:76%;transition:width 1s var(--ease)}
+.completion-hint{font-size:11px;color:var(--i3)}
+.stats-row{display:flex;gap:10px}
+.stat-card{
+  flex:1;background:var(--bg3);border:1px solid var(--b1);
+  border-radius:var(--r-md);padding:12px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+}
+.stat-icon{font-size:18px}
+.stat-val{font-size:20px;font-weight:800;color:var(--ink)}
+.stat-lbl{font-size:9px;font-weight:600;color:var(--i3);letter-spacing:.06em;text-transform:uppercase;text-align:center}
+.archetype-card-profile{
+  border-radius:var(--r-lg);border:1px solid var(--b2);
+  overflow:hidden;position:relative;
+}
+.archetype-card-profile .ac-inner{
+  padding:16px;display:flex;flex-direction:column;gap:10px;
+  position:relative;z-index:1;
+}
+.ac-top{display:flex;align-items:center;gap:12px}
+.ac-emoji{font-size:34px}
+.ac-labels{flex:1}
+.ac-name{font-size:16px;font-weight:700;color:var(--white)}
+.ac-tagline{font-size:11px;color:rgba(255,255,255,.45);margin-top:2px}
+.ac-score{font-size:20px;font-weight:800}
+.ac-best{display:flex;flex-direction:column;gap:5px}
+.ac-best-label{font-size:9px;font-weight:700;color:rgba(255,255,255,.25);letter-spacing:.12em;text-transform:uppercase}
+.ac-best-pills{display:flex;gap:6px}
+.retake-link{font-size:12px;font-weight:600;cursor:pointer;transition:opacity .15s}
+.retake-link:hover{opacity:.75}
+.profile-section{display:flex;flex-direction:column;gap:8px}
+.ps-header{display:flex;justify-content:space-between;align-items:center}
+.ps-title{font-size:15px;font-weight:700;color:var(--ink)}
+.ps-edit{font-size:12px;color:var(--gold);font-weight:600;cursor:pointer}
+.bio-text{font-size:14px;color:var(--i2);line-height:1.75}
+.interests-wrap{display:flex;flex-wrap:wrap;gap:7px}
+.interest-chip{
+  padding:5px 12px;border-radius:var(--r-full);
+  background:var(--bg3);border:1px solid var(--b2);
+  font-size:12px;color:var(--i2);
+}
+.goals-list{display:flex;flex-direction:column;gap:7px}
+.goal-row{display:flex;align-items:center;gap:10px}
+.goal-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);flex-shrink:0}
+.goal-text{font-size:14px;color:var(--i2)}
+.premium-card{
+  background:rgba(106,84,32,.2);border:1px solid var(--gd);
+  border-radius:var(--r-md);padding:14px;
+  display:flex;align-items:center;gap:12px;
+}
+.premium-emoji{font-size:26px}
+.premium-info{flex:1}
+.premium-title{font-size:14px;font-weight:700;color:var(--gold)}
+.premium-desc{font-size:11px;color:var(--i2);line-height:1.5;margin-top:2px}
+.upgrade-btn{
+  padding:8px 16px;border-radius:var(--r-full);
+  background:linear-gradient(135deg,var(--gd),var(--gold));
+  color:var(--bg);font-size:12px;font-weight:700;
+  white-space:nowrap;
+}
+.settings-card{
+  background:var(--bg3);border:1px solid var(--b1);
+  border-radius:var(--r-md);overflow:hidden;
+}
+.settings-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 16px;border-bottom:1px solid var(--b1);
+  cursor:pointer;transition:background .12s;
+}
+.settings-row:last-child{border-bottom:none}
+.settings-row:hover{background:var(--bg4)}
+.settings-label{font-size:14px;color:var(--ink)}
+.settings-label.danger{color:var(--red)}
+.settings-chevron{color:var(--i3);font-size:18px}
+
+/* ═══════════════════════════════════════════════════
+   MISC UTILITIES
+═══════════════════════════════════════════════════ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.fade-up{animation:fadeUp .4s var(--ease) both}
+.scale-in{animation:scaleIn .35s var(--ease) both}
+
+/* desktop centering + frame */
+@media(min-width:480px){
+  body{
+    display:flex;align-items:center;justify-content:center;
+    background:
+      radial-gradient(ellipse 60% 60% at 30% 40%,rgba(200,168,76,.04),transparent),
+      #04040A;
+    height:100vh;overflow:hidden;
+  }
+  #app{
+    height:min(900px,100vh);
+    border-radius:24px;
+    border:1px solid var(--b2);
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-logo">Fin<span>Date</span></div>
+    <div class="topbar-actions">
+      <div class="icon-btn" onclick="alert('Notifications coming soon!')">
+        🔔<div class="notif-dot"></div>
+      </div>
+      <div class="icon-btn" onclick="alert('Settings coming soon!')">⚙️</div>
+    </div>
+  </div>
+
+  <!-- ══════════════ DISCOVER ══════════════ -->
+  <div id="screen-discover" class="screen active">
+    <div class="filter-row">
+      <div class="filter-chip active">All</div>
+      <div class="filter-chip">Verified</div>
+      <div class="filter-chip">High Compat</div>
+      <div class="filter-chip">Near Me</div>
+      <div class="filter-chip">Architects</div>
+    </div>
+
+    <div class="deck" id="deck">
+      <!-- Cards injected by JS -->
+    </div>
+
+    <div class="action-btns">
+      <button class="action-btn btn-nope" onclick="swipe('left')" title="Pass">✕</button>
+      <button class="action-btn btn-super" onclick="swipe('up')" title="Super Like">★</button>
+      <button class="action-btn btn-like" onclick="swipe('right')" title="Like">♥</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ MATCHES ══════════════ -->
+  <div id="screen-matches" class="screen">
+    <div class="screen-header">
+      <div class="screen-title">Matches</div>
+      <div class="icon-btn">⚙</div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">
+        Liked You
+        <span class="count-pill">4</span>
+      </div>
+      <div class="liked-scroll" id="liked-scroll"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">
+        Your Matches
+        <span class="count-pill" id="match-count">3</span>
+      </div>
+      <div class="match-grid" id="match-grid"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════ MESSAGES ══════════════ -->
+  <div id="screen-messages" class="screen">
+    <div class="screen-header">
+      <div class="screen-title">Messages</div>
+      <div class="icon-btn">✏</div>
+    </div>
+    <div class="section-label" style="padding-top:0;padding-bottom:8px">New Matches</div>
+    <div class="new-matches-row" id="new-matches-row"></div>
+    <div id="conv-list"></div>
+  </div>
+
+  <!-- ══════════════ CHAT ══════════════ -->
+  <div id="screen-chat" class="screen">
+    <div class="chat-header">
+      <div class="chat-back" onclick="goBack()">←</div>
+      <div class="chat-profile">
+        <img class="chat-avatar" id="chat-avatar" src="" alt="">
+        <div>
+          <div class="chat-name" id="chat-name"></div>
+          <div class="chat-status" id="chat-status"></div>
+        </div>
+      </div>
+      <div class="compat-badge" id="chat-compat" style="font-size:10px;padding:4px 10px;border-radius:99px;border-width:1px;border-style:solid"></div>
+    </div>
+    <div class="match-banner">
+      <div class="match-banner-emoji">💛</div>
+      <div class="match-banner-text">
+        Matched because: shared interest in <span class="match-banner-highlight" id="chat-interest"></span>
+      </div>
+    </div>
+    <div class="chat-msgs" id="chat-msgs"></div>
+    <div class="quick-replies">
+      <div class="qr-chip" onclick="sendQuick(this)">What's your top holding? 📈</div>
+      <div class="qr-chip" onclick="sendQuick(this)">Bullish or bearish? 🐂</div>
+      <div class="qr-chip" onclick="sendQuick(this)">Dividend or growth? 💸</div>
+      <div class="qr-chip" onclick="sendQuick(this)">Share a ticker 📊</div>
+    </div>
+    <div class="chat-input-bar">
+      <div class="stock-share-btn" onclick="shareStock()" title="Share a stock">📊</div>
+      <textarea id="chat-input" placeholder="Message..." rows="1" oninput="onInputChange(this)" onkeydown="onInputKey(event)"></textarea>
+      <div class="send-btn" id="send-btn" onclick="sendMsg()">↑</div>
+    </div>
+  </div>
+
+  <!-- ══════════════ PROFILE ══════════════ -->
+  <div id="screen-profile" class="screen">
+    <div class="profile-photo-wrap">
+      <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=600&h=800&fit=crop" alt="My profile">
+      <div class="profile-photo-grad"></div>
+      <div class="profile-photo-info">
+        <div class="profile-my-name">Alex Kapoor, 30</div>
+        <div class="profile-my-job">Senior PM · Groww · Mumbai</div>
+      </div>
+    </div>
+
+    <div class="profile-body">
+      <div class="profile-completion">
+        <div class="completion-top">
+          <span class="completion-label">Profile Strength</span>
+          <span class="completion-pct">76%</span>
+        </div>
+        <div class="completion-track"><div class="completion-fill"></div></div>
+        <div class="completion-hint">Add net worth bracket to boost visibility by 28%</div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-icon">👁</div><div class="stat-val">142</div><div class="stat-lbl">Profile Views</div></div>
+        <div class="stat-card"><div class="stat-icon">♥</div><div class="stat-val">38</div><div class="stat-lbl">Likes</div></div>
+        <div class="stat-card"><div class="stat-icon">💛</div><div class="stat-val">12</div><div class="stat-lbl">Matches</div></div>
+      </div>
+
+      <div class="archetype-card-profile" id="my-archetype-card">
+        <div class="ac-inner">
+          <div class="ac-top">
+            <div class="ac-emoji">📐</div>
+            <div class="ac-labels">
+              <div class="ac-name">The Architect</div>
+              <div class="ac-tagline">Compounds quietly, permanently</div>
+            </div>
+            <div class="ac-score" style="color:#C8A84C">91%</div>
+          </div>
+          <div class="ac-best">
+            <div class="ac-best-label">Best With</div>
+            <div class="ac-best-pills">
+              <div class="archetype-pill" style="color:#7C5CBF;border-color:rgba(124,92,191,.35);background:rgba(124,92,191,.12)">🔭 Visionary</div>
+              <div class="archetype-pill" style="color:#58B8A8;border-color:rgba(88,184,168,.35);background:rgba(88,184,168,.12)">🌿 Steward</div>
+            </div>
+          </div>
+          <div class="retake-link" style="color:#C8A84C" onclick="goTo('discover')">Retake personality quiz →</div>
+        </div>
+      </div>
+
+      <div class="profile-section">
+        <div class="ps-header"><div class="ps-title">About Me</div><div class="ps-edit">Edit</div></div>
+        <div class="bio-text">I build fintech products by day and compound my index fund by night. Believer in boring investments producing exciting life outcomes. FIRE by 45. Looking for someone who understands the power of time in the market.</div>
+      </div>
+
+      <div class="profile-section">
+        <div class="ps-header"><div class="ps-title">Interests</div><div class="ps-edit">Edit</div></div>
+        <div class="interests-wrap">
+          <div class="interest-chip">Index Investing</div>
+          <div class="interest-chip">FIRE Movement</div>
+          <div class="interest-chip">Fintech</div>
+          <div class="interest-chip">Running</div>
+          <div class="interest-chip">Coffee</div>
+        </div>
+      </div>
+
+      <div class="profile-section">
+        <div class="ps-header"><div class="ps-title">Financial Goals</div><div class="ps-edit">Edit</div></div>
+        <div class="goals-list">
+          <div class="goal-row"><div class="goal-dot"></div><div class="goal-text">FIRE by 45</div></div>
+          <div class="goal-row"><div class="goal-dot"></div><div class="goal-text">Real estate portfolio</div></div>
+          <div class="goal-row"><div class="goal-dot"></div><div class="goal-text">Angel investing</div></div>
+        </div>
+      </div>
+
+      <div class="premium-card">
+        <div class="premium-emoji">👑</div>
+        <div class="premium-info">
+          <div class="premium-title">Go Premium</div>
+          <div class="premium-desc">See who liked you, unlimited likes, advanced filters</div>
+        </div>
+        <button class="upgrade-btn">Upgrade</button>
+      </div>
+
+      <div class="settings-card">
+        <div class="settings-row"><div class="settings-label">Notifications</div><div class="settings-chevron">›</div></div>
+        <div class="settings-row"><div class="settings-label">Privacy</div><div class="settings-chevron">›</div></div>
+        <div class="settings-row"><div class="settings-label">Account Settings</div><div class="settings-chevron">›</div></div>
+        <div class="settings-row"><div class="settings-label">Help & Support</div><div class="settings-chevron">›</div></div>
+        <div class="settings-row"><div class="settings-label danger">Sign Out</div><div class="settings-chevron">›</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottomnav">
+    <div class="nav-tab active" data-screen="discover" onclick="goTo('discover')">
+      <div class="nav-bar"></div>
+      <div class="nav-icon">◈</div>
+      <div class="nav-label">Discover</div>
+    </div>
+    <div class="nav-tab" data-screen="matches" onclick="goTo('matches')">
+      <div class="nav-bar"></div>
+      <div class="nav-icon">♥</div>
+      <div class="nav-label">Matches</div>
+    </div>
+    <div class="nav-tab" data-screen="messages" onclick="goTo('messages')">
+      <div class="nav-bar"></div>
+      <div class="nav-icon">✉</div>
+      <div class="nav-label">Messages</div>
+      <div class="nav-badge" id="msg-badge">1</div>
+    </div>
+    <div class="nav-tab" data-screen="profile" onclick="goTo('profile')">
+      <div class="nav-bar"></div>
+      <div class="nav-icon">⊙</div>
+      <div class="nav-label">Profile</div>
+    </div>
+  </nav>
+</div>
+
+<!-- MATCH MODAL -->
+<div class="match-overlay" id="match-overlay">
+  <div class="match-modal">
+    <div class="match-modal-line"></div>
+    <div class="particles" id="particles"></div>
+    <div class="match-title">It's a Match!</div>
+    <div class="match-sub" id="match-sub">You and Priya both swiped right.</div>
+    <div class="match-avatars">
+      <img class="match-avatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&h=200&fit=crop&crop=face" alt="Me">
+      <div class="match-heart">💛</div>
+      <img class="match-avatar" id="match-avatar" src="" alt="">
+    </div>
+    <div class="compat-badge" id="match-compat" style="font-size:12px;padding:5px 14px;border-radius:99px;border-width:1px;border-style:solid"></div>
+    <div class="match-icebreaker" id="match-ice"></div>
+    <div class="match-btns">
+      <button class="btn-primary" onclick="openMatchChat()">Open Chat 💬</button>
+      <button class="btn-ghost" onclick="closeMatch()">Keep Swiping</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════════ */
+const ARCHETYPES = {
+  visionary: { label:'The Visionary', emoji:'🔭', color:'#7C5CBF', grad:['#1A1232','#0D0820'] },
+  architect:  { label:'The Architect',  emoji:'📐', color:'#C8A84C', grad:['#1E1908','#120F04'] },
+  maverick:   { label:'The Maverick',   emoji:'⚡', color:'#E85858', grad:['#1E0808','#120404'] },
+  guardian:   { label:'The Guardian',   emoji:'🛡',  color:'#4AAC78', grad:['#081A12','#04110C'] },
+  alchemist:  { label:'The Alchemist',  emoji:'⚗️', color:'#E8904A', grad:['#1E1008','#120A04'] },
+  steward:    { label:'The Steward',    emoji:'🌿', color:'#58B8A8', grad:['#081C1A','#041210'] },
+};
+
+const RISK_COLORS = { conservative:'#4AAC78', moderate:'#C8A84C', aggressive:'#E85858' };
+const RISK_LABELS = { conservative:'Conservative', moderate:'Moderate', aggressive:'Aggressive' };
+
+const PROFILES = [
+  {
+    id:'1', name:'Priya Sharma', age:29, city:'Mumbai',
+    job:'Equity Research Analyst', company:'Goldman Sachs',
+    bio:"I spend my days modeling DCFs and my evenings explaining why the market is wrong. FIRE enthusiast. Dividend reinvestment plan for my actual life goals.",
+    photo:'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=600&h=800&fit=crop',
+    archetype:'architect', risk:'moderate', compat:88,
+    interests:['FIRE Movement','Dividend Growth','Real Estate'],
+    verified:true, premium:false,
+    lastActive: new Date(Date.now()-1000*60*12),
+  },
+  {
+    id:'2', name:'Marcus Thompson', age:32, city:'Bangalore',
+    job:'Venture Capital Associate', company:'Sequoia India',
+    bio:"I back founders before it's obvious. Two unicorns and one very expensive lesson. Looking for someone who thinks about where the world is going.",
+    photo:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=800&fit=crop',
+    archetype:'visionary', risk:'aggressive', compat:74,
+    interests:['Venture Capital','DeFi','Climate Tech'],
+    verified:true, premium:true,
+    lastActive: new Date(Date.now()-1000*60*45),
+  },
+  {
+    id:'3', name:'Elena Rodrigues', age:27, city:'Mumbai',
+    job:'Algo Trading Developer', company:'Tower Research',
+    bio:"I build trading systems that make money while I sleep. Former quant PhD dropout — turns out I preferred shipping to publishing.",
+    photo:'https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=600&h=800&fit=crop',
+    archetype:'maverick', risk:'aggressive', compat:92,
+    interests:['Quantitative Finance','Options Trading','ML'],
+    verified:true, premium:true,
+    lastActive: new Date(Date.now()-1000*60*5),
+  },
+  {
+    id:'4', name:'James Wei', age:35, city:'Delhi',
+    job:'Portfolio Manager', company:'HDFC AMC',
+    bio:"Managing ₹2,400Cr in equities by day, managing my index fund portfolio by night. Boring investing makes for exciting life outcomes.",
+    photo:'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=600&h=800&fit=crop',
+    archetype:'guardian', risk:'conservative', compat:65,
+    interests:['Index Investing','Behavioral Finance','Meditation'],
+    verified:false, premium:false,
+    lastActive: new Date(Date.now()-1000*60*60*3),
+  },
+  {
+    id:'5', name:'Yuki Tanaka', age:30, city:'Mumbai',
+    job:'Impact Investment Manager', company:'Aavishkaar Capital',
+    bio:"I invest in companies solving real problems. Your returns and your values don't have to fight each other.",
+    photo:'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=600&h=800&fit=crop',
+    archetype:'steward', risk:'moderate', compat:79,
+    interests:['ESG Investing','Impact Finance','Climate Policy'],
+    verified:true, premium:false,
+    lastActive: new Date(Date.now()-1000*60*28),
+  },
+  {
+    id:'6', name:'Arjun Mehta', age:28, city:'Pune',
+    job:'Crypto Fund Manager', company:'WazirX Ventures',
+    bio:"Web3 native since ETH was under $10. The volatility isn't a bug — it's the feature. Building long-term positions in infrastructure.",
+    photo:'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600&h=800&fit=crop',
+    archetype:'alchemist', risk:'aggressive', compat:71,
+    interests:['DeFi','NFT Infrastructure','Web3'],
+    verified:false, premium:true,
+    lastActive: new Date(Date.now()-1000*60*60),
+  },
+];
+
+const CONVOS = [
+  {
+    id:'c1', profileId:'1',
+    msgs:[
+      {id:'m1',from:'1',type:'text',text:"Your yield-on-cost strategy is impressive. What's your favourite dividend grower?",t:new Date(Date.now()-1000*60*60*24)},
+      {id:'m2',from:'me',type:'text',text:"HDFC Bank has been compounding beautifully — 12% dividend growth over 8 years.",t:new Date(Date.now()-1000*60*60*23)},
+      {id:'m3',from:'1',type:'text',text:"Completely agree. The moat is wide and management quality is exceptional.",t:new Date(Date.now()-1000*60*30)},
+      {id:'m4',from:'1',type:'stock',stock:{sym:'HDFCBANK',name:'HDFC Bank Ltd.',price:'₹1,642.50',change:'+₹18.25',pct:'+1.12%',pos:true},t:new Date(Date.now()-1000*60*28)},
+      {id:'m5',from:'me',type:'text',text:"Nice share! I've been accumulating below ₹1,600. The valuation still looks reasonable on a 5-year DCF.",t:new Date(Date.now()-1000*60*25)},
+    ],
+    unread:0, typing:false,
+  },
+  {
+    id:'c2', profileId:'3',
+    msgs:[
+      {id:'m6',from:'me',type:'text',text:"Your algo trading background is fascinating — what edge are you currently focused on?",t:new Date(Date.now()-1000*60*60*2)},
+      {id:'m7',from:'3',type:'text',text:"Mean reversion on options skew after large gaps. Low Sharpe but incredibly consistent. Systematic vs discretionary — what's your take?",t:new Date(Date.now()-1000*60*45)},
+      {id:'m8',from:'me',type:'text',text:"Best strategies are systematic with discretionary risk management. Pure quant misses regime changes.",t:new Date(Date.now()-1000*60*40)},
+    ],
+    unread:0, typing:true,
+  },
+  {
+    id:'c3', profileId:'5',
+    msgs:[
+      {id:'m9',from:'5',type:'text',text:"Loved your profile! The overlap between impact investing and strong returns is real — Aavishkaar's Bharat Fund proves it.",t:new Date(Date.now()-1000*60*10)},
+    ],
+    unread:1, typing:false,
+  },
+];
+
+/* ═══════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════ */
+let cardIndex = 0;
+let matches = [PROFILES[0], PROFILES[2], PROFILES[4]]; // initial matches
+let convos = JSON.parse(JSON.stringify(CONVOS));
+let currentScreen = 'discover';
+let prevScreen = 'messages';
+let activeConvoId = null;
+let lastMatch = null;
+let isDragging = false;
+let startX = 0, startY = 0, currentX = 0, currentY = 0;
+let activeCard = null;
+const SWIPE_THRESHOLD = 100;
+
+/* ═══════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════ */
+function goTo(screen) {
+  if (screen === currentScreen) return;
+  if (currentScreen === 'chat') prevScreen = 'messages';
+  else prevScreen = currentScreen;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+screen).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t=>{
+    t.classList.toggle('active', t.dataset.screen===screen);
+  });
+  currentScreen = screen;
+  if (screen==='matches') renderMatches();
+  if (screen==='messages') renderMessages();
+  if (screen==='discover') renderDeck();
+}
+
+function goBack() {
+  goTo(prevScreen || 'messages');
+}
+
+function openConvo(convoId) {
+  activeConvoId = convoId;
+  const c = convos.find(c=>c.id===convoId);
+  if(!c) return;
+  const p = PROFILES.find(p=>p.id===c.profileId);
+  if(!p) return;
+  // Set header
+  document.getElementById('chat-avatar').src = p.photo;
+  document.getElementById('chat-name').textContent = p.name;
+  const isOnline = Date.now()-p.lastActive.getTime() < 1000*60*10;
+  const statusEl = document.getElementById('chat-status');
+  statusEl.textContent = isOnline ? '● Active now' : `Active ${Math.floor((Date.now()-p.lastActive.getTime())/60000)}m ago`;
+  statusEl.className = 'chat-status' + (isOnline?' online':'');
+  const compatEl = document.getElementById('chat-compat');
+  const at = ARCHETYPES[p.archetype];
+  compatEl.textContent = p.compat+'% match';
+  compatEl.style.color = at.color;
+  compatEl.style.borderColor = at.color+'60';
+  compatEl.style.background = at.color+'12';
+  document.getElementById('chat-interest').textContent = p.interests[0];
+  // Clear unread
+  c.unread=0;
+  renderChatMsgs(c);
+  updateMsgBadge();
+  prevScreen = 'messages';
+  goTo('chat');
+  // Simulate typing
+  if(c.typing) {
+    setTimeout(()=>{
+      c.typing=false;
+      const autoReplies=["That's a great perspective.","Have you backtested that thesis?","What's your time horizon?","I see it differently — tell me more.","Completely agree. Compounding is underrated."];
+      addMsg(convoId,{id:'auto-'+Date.now(),from:c.profileId,type:'text',text:autoReplies[Math.floor(Math.random()*autoReplies.length)],t:new Date()});
+    },1800);
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   DECK
+═══════════════════════════════════════════════════ */
+function renderDeck() {
+  const deck = document.getElementById('deck');
+  deck.innerHTML = '';
+  const remaining = PROFILES.slice(cardIndex, cardIndex+3);
+  if(!remaining.length) {
+    deck.innerHTML = `<div class="deck-empty fade-up">
+      <div class="deck-empty-emoji">📊</div>
+      <div class="deck-empty-title">You've seen everyone</div>
+      <div class="deck-empty-sub">New investors join daily.<br>Check back soon.</div>
+    </div>`;
+    return;
+  }
+  // Render stack bottom to top
+  remaining.reverse().forEach((p,ri) => {
+    const isTop = ri === remaining.length-1;
+    const stackI = remaining.length-1-ri;
+    const at = ARCHETYPES[p.archetype];
+    const riskColor = RISK_COLORS[p.risk];
+    const compatColor = p.compat>=85?'#C8A84C':p.compat>=70?'#3E9E6A':'#888070';
+    const wrap = document.createElement('div');
+    wrap.className = 'card-wrap';
+    wrap.id = 'card-'+p.id;
+    const scale = 1 - stackI*0.04;
+    const ty = stackI*10;
+    wrap.style.cssText = `transform:scale(${scale}) translateY(${ty}px);z-index:${10-stackI};${isTop?'':'pointer-events:none'}`;
+    wrap.innerHTML = `
+      <div class="profile-card" id="pcard-${p.id}">
+        <img class="card-img" src="${p.photo}" alt="${p.name}" draggable="false">
+        <div class="card-gradient"></div>
+        <div class="card-top">
+          ${p.verified?`<div class="verified-badge">✓ Verified</div>`:'<div></div>'}
+          <div class="compat-badge" style="color:${compatColor};border-color:${compatColor}60;background:${compatColor}12">${p.compat}% match</div>
+        </div>
+        <div class="swipe-label label-like">LIKE</div>
+        <div class="swipe-label label-nope">NOPE</div>
+        <div class="swipe-label label-super">SUPER</div>
+        <div class="card-bottom">
+          <div class="card-name">${p.name}, ${p.age} ${p.premium?'👑':''}</div>
+          <div class="card-job">${p.job}${p.company?' · '+p.company:''}</div>
+          <div class="card-city">📍 ${p.city}</div>
+          <div class="card-pills">
+            <div class="archetype-pill" style="color:${at.color};border-color:${at.color}40;background:${at.color}12">${at.emoji} ${at.label}</div>
+            <div class="risk-pill" style="color:${riskColor};border-color:${riskColor}40;background:${riskColor}12">${RISK_LABELS[p.risk]}</div>
+          </div>
+          <div class="card-bio">${p.bio}</div>
+        </div>
+      </div>`;
+    deck.appendChild(wrap);
+    if(isTop) initDrag(wrap, p);
+  });
+}
+
+function initDrag(wrap, profile) {
+  const card = wrap.querySelector('.profile-card');
+  let animId = null;
+
+  const getXY = e => e.touches ? {x:e.touches[0].clientX,y:e.touches[0].clientY} : {x:e.clientX,y:e.clientY};
+
+  const onStart = e => {
+    if(e.type==='mousedown' && e.button!==0) return;
+    isDragging=true;
+    const {x,y}=getXY(e);
+    startX=x; startY=y; currentX=0; currentY=0;
+    card.style.transition='none';
+    document.addEventListener('mousemove',onMove);
+    document.addEventListener('mouseup',onEnd);
+    document.addEventListener('touchmove',onMove,{passive:false});
+    document.addEventListener('touchend',onEnd);
+  };
+  const onMove = e => {
+    if(!isDragging) return;
+    if(e.cancelable) e.preventDefault();
+    const {x,y}=getXY(e);
+    currentX=x-startX; currentY=y-startY;
+    const rot = currentX * 0.07;
+    wrap.style.transform = `translateX(${currentX}px) translateY(${currentY}px) rotate(${rot}deg)`;
+    // Labels
+    const likeLabel = wrap.querySelector('.label-like');
+    const nopeLabel = wrap.querySelector('.label-nope');
+    const superLabel = wrap.querySelector('.label-super');
+    likeLabel.style.opacity = Math.max(0,Math.min(1, currentX/80));
+    nopeLabel.style.opacity = Math.max(0,Math.min(1, -currentX/80));
+    superLabel.style.opacity = Math.max(0,Math.min(1, -currentY/80));
+  };
+  const onEnd = e => {
+    isDragging=false;
+    document.removeEventListener('mousemove',onMove);
+    document.removeEventListener('mouseup',onEnd);
+    document.removeEventListener('touchmove',onMove);
+    document.removeEventListener('touchend',onEnd);
+    if(currentX > SWIPE_THRESHOLD) { swipe('right', wrap, profile); }
+    else if(currentX < -SWIPE_THRESHOLD) { swipe('left', wrap, profile); }
+    else if(currentY < -SWIPE_THRESHOLD) { swipe('up', wrap, profile); }
+    else {
+      card.style.transition='transform .4s cubic-bezier(.34,1.56,.64,1)';
+      wrap.style.transform = `scale(1) translateY(0)`;
+      wrap.querySelectorAll('.swipe-label').forEach(l=>l.style.opacity=0);
+    }
+  };
+  card.addEventListener('mousedown',onStart);
+  card.addEventListener('touchstart',onStart,{passive:true});
+}
+
+function swipe(dir, wrap, profile) {
+  const remaining = PROFILES.slice(cardIndex, cardIndex+3);
+  if(!remaining.length && !wrap) return;
+  if(!wrap) {
+    wrap = document.getElementById('card-'+PROFILES[cardIndex].id);
+    profile = PROFILES[cardIndex];
+  }
+  if(!wrap || !profile) return;
+  const tx = dir==='right'?window.innerWidth*1.5:dir==='left'?-window.innerWidth*1.5:0;
+  const ty = dir==='up'?-window.innerHeight*1.5:0;
+  const rot = dir==='right'?30:dir==='left'?-30:0;
+  const card = wrap.querySelector('.profile-card');
+  card.style.transition='transform .45s cubic-bezier(.4,0,.2,1)';
+  wrap.style.transition='transform .45s cubic-bezier(.4,0,.2,1)';
+  wrap.style.transform = `translateX(${tx}px) translateY(${ty}px) rotate(${rot}deg)`;
+
+  setTimeout(()=>{
+    cardIndex++;
+    const isMatch = dir==='right' && Math.random()>0.35;
+    const isSuperMatch = dir==='up';
+    if(isMatch || isSuperMatch) {
+      matches.push(profile);
+      lastMatch = profile;
+      showMatch(profile);
+      const newConvo = {
+        id:'c-new-'+profile.id, profileId:profile.id,
+        msgs:[],unread:0,typing:false,
+      };
+      convos.unshift(newConvo);
+      updateMsgBadge();
+    }
+    renderDeck();
+  }, 380);
+}
+
+/* ═══════════════════════════════════════════════════
+   MATCH MODAL
+═══════════════════════════════════════════════════ */
+function showMatch(profile) {
+  const overlay = document.getElementById('match-overlay');
+  document.getElementById('match-sub').textContent = `You and ${profile.name.split(' ')[0]} both swiped right.`;
+  document.getElementById('match-avatar').src = profile.photo;
+  const at = ARCHETYPES[profile.archetype];
+  const compatEl = document.getElementById('match-compat');
+  compatEl.textContent = profile.compat+'% '+compatLabel(profile.compat);
+  compatEl.style.color=at.color;
+  compatEl.style.borderColor=at.color+'50';
+  compatEl.style.background=at.color+'12';
+  document.getElementById('match-ice').textContent = `Ask ${profile.name.split(' ')[0]} about their ${profile.interests[0].toLowerCase()} 📊`;
+  // Particles
+  const pc = document.getElementById('particles');
+  pc.innerHTML='';
+  const emojis=['💰','📈','💎','🔥','⚡','💫','✨','🎯','💸','🏆','💡','🌟','🚀','💛'];
+  emojis.forEach((e,i)=>{
+    const el=document.createElement('div');
+    el.className='particle';
+    const angle=(i/emojis.length)*Math.PI*2;
+    const r=140;
+    const tx=Math.cos(angle)*r;
+    const ty=Math.sin(angle)*r;
+    el.textContent=e;
+    el.style.cssText=`animation:burst 1.2s ${i*55}ms ease both;--tx:${tx}px;--ty:${ty}px;`;
+    el.style.setProperty('--tx',tx+'px');
+    el.style.setProperty('--ty',ty+'px');
+    // Manually animate with JS for cross-browser
+    el.style.transition='none';
+    pc.appendChild(el);
+    setTimeout(()=>{
+      el.style.transition=`all 1.2s cubic-bezier(.2,0,.8,1) ${i*55}ms`;
+      el.style.transform=`translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(1)`;
+      el.style.opacity='0.9';
+    },10);
+    setTimeout(()=>{ el.style.opacity='0'; },800+i*55);
+  });
+  overlay.classList.add('show');
+}
+
+function closeMatch() {
+  document.getElementById('match-overlay').classList.remove('show');
+}
+
+function openMatchChat() {
+  closeMatch();
+  goTo('messages');
+  setTimeout(()=>{
+    if(convos.length) openConvo(convos[0].id);
+  },200);
+}
+
+function compatLabel(s){return s>=90?'Exceptional Match':s>=80?'Great Match':s>=70?'Good Match':'Fair Match'}
+
+/* ═══════════════════════════════════════════════════
+   MATCHES SCREEN
+═══════════════════════════════════════════════════ */
+function renderMatches() {
+  // Liked You
+  const likedScroll = document.getElementById('liked-scroll');
+  likedScroll.innerHTML = PROFILES.slice(1,5).map(p=>`
+    <div class="liked-item">
+      <div class="liked-img-wrap">
+        <img class="liked-img" src="${p.photo}" alt="${p.name}">
+        <div class="liked-blur">🔒</div>
+      </div>
+      <div class="liked-name">${p.name.split(' ')[0]}</div>
+      <div class="liked-pct">${p.compat}% match</div>
+    </div>`).join('');
+
+  // Matches
+  const grid = document.getElementById('match-grid');
+  document.getElementById('match-count').textContent = matches.length;
+  const uniqueMatches = [...new Map(matches.map(m=>[m.id,m])).values()];
+  grid.innerHTML = uniqueMatches.map(p=>{
+    const at = ARCHETYPES[p.archetype];
+    const cc = p.compat>=85?'#C8A84C':p.compat>=70?'#3E9E6A':'#888070';
+    const c = convos.find(c=>c.profileId===p.id);
+    const isNew = !c || c.msgs.length===0;
+    return `<div class="match-card scale-in" onclick="openConvoFromMatch('${p.id}')">
+      <img src="${p.photo}" alt="${p.name}">
+      <div class="match-card-overlay"></div>
+      ${isNew?'<div class="new-badge">NEW</div>':''}
+      <div class="match-card-info">
+        <div class="match-card-name">${p.name.split(' ')[0]}, ${p.age}</div>
+        <div class="match-card-job">${p.job}</div>
+        <div class="match-card-pct" style="color:${cc};border-color:${cc}50;background:${cc}12">${p.compat}%</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openConvoFromMatch(profileId) {
+  let c = convos.find(c=>c.profileId===profileId);
+  if(!c) {
+    c={id:'c-'+profileId, profileId, msgs:[],unread:0,typing:false};
+    convos.unshift(c);
+  }
+  goTo('messages');
+  setTimeout(()=>openConvo(c.id),100);
+}
+
+/* ═══════════════════════════════════════════════════
+   MESSAGES SCREEN
+═══════════════════════════════════════════════════ */
+function renderMessages() {
+  // New matches row
+  const nmRow = document.getElementById('new-matches-row');
+  const uniqueMatches = [...new Map(matches.map(m=>[m.id,m])).values()];
+  nmRow.innerHTML = uniqueMatches.map(p=>`
+    <div class="nm-item" onclick="openConvoFromMatch('${p.id}')">
+      <div class="nm-ring"><img class="nm-img" src="${p.photo}" alt="${p.name}"></div>
+      <div class="nm-name">${p.name.split(' ')[0]}</div>
+    </div>`).join('');
+
+  // Convos
+  const list = document.getElementById('conv-list');
+  const profiledConvos = convos.map(c=>({...c, profile:PROFILES.find(p=>p.id===c.profileId)})).filter(c=>c.profile);
+  profiledConvos.sort((a,b)=>{
+    const ta = a.msgs.length?a.msgs[a.msgs.length-1].t:new Date(0);
+    const tb = b.msgs.length?b.msgs[b.msgs.length-1].t:new Date(0);
+    return tb-ta;
+  });
+  list.innerHTML = profiledConvos.map(c=>{
+    const p=c.profile;
+    const last=c.msgs[c.msgs.length-1];
+    const isOnline=Date.now()-p.lastActive.getTime()<1000*60*10;
+    const preview = c.typing?'<span style="color:var(--gold);font-style:italic">typing…</span>':
+      last?(last.type==='stock'?`📊 Shared ${last.stock.sym}`:escHtml(last.text)):
+      'Matched! Say hello 👋';
+    const at=ARCHETYPES[p.archetype];
+    return `<div class="conv-row" onclick="openConvo('${c.id}')">
+      <div class="conv-avatar-wrap">
+        <img class="conv-img" src="${p.photo}" alt="${p.name}">
+        <div class="online-dot" style="background:${isOnline?'var(--green)':'var(--i3)'}"></div>
+      </div>
+      <div class="conv-body">
+        <div class="conv-top">
+          <div class="conv-name">${p.name}</div>
+          <div class="conv-time">${last?timeAgo(last.t):''}</div>
+        </div>
+        <div class="${c.typing?'conv-typing':'conv-preview'}">${c.typing?'typing…':escHtml(last?last.text:'Matched! Say hello 👋')}</div>
+        <div class="conv-meta">
+          <div class="conv-job">${p.job}</div>
+          <div class="conv-right">
+            ${c.unread>0?`<div class="unread-badge">${c.unread}</div>`:''}
+            <div class="conv-compat">${p.compat}%</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateMsgBadge() {
+  const total = convos.reduce((s,c)=>s+c.unread,0);
+  const badge = document.getElementById('msg-badge');
+  badge.textContent=total;
+  badge.style.display=total>0?'flex':'none';
+}
+
+/* ═══════════════════════════════════════════════════
+   CHAT
+═══════════════════════════════════════════════════ */
+function renderChatMsgs(convo) {
+  const msgsEl = document.getElementById('chat-msgs');
+  msgsEl.innerHTML = convo.msgs.map(m=>{
+    const isOwn = m.from==='me';
+    if(m.type==='stock') {
+      const s=m.stock;
+      return `<div class="msg-wrap ${isOwn?'own':''}">
+        <div class="stock-card">
+          <div class="stock-top">
+            <div class="stock-sym">${s.sym}</div>
+            <div class="stock-change-pill" style="background:${s.pos?'rgba(62,158,106,.18)':'rgba(192,72,72,.18)'};color:${s.pos?'var(--green)':'var(--red)'}">${s.pct}</div>
+          </div>
+          <div class="stock-name">${s.name}</div>
+          <div class="stock-price">${s.price}</div>
+          <div style="font-size:11px;font-weight:700;color:${s.pos?'var(--green)':'var(--red)'}">${s.change}</div>
+        </div>
+      </div>`;
+    }
+    return `<div class="msg-wrap ${isOwn?'own':''}">
+      <div class="bubble ${isOwn?'bubble-own':'bubble-other'}">${escHtml(m.text)}</div>
+    </div>`;
+  }).join('');
+  // Typing indicator
+  if(convo.typing) {
+    msgsEl.innerHTML+=`<div class="typing-wrap">
+      <div class="typing-bubble">
+        <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+      </div>
+    </div>`;
+  }
+  msgsEl.scrollTop=msgsEl.scrollHeight;
+}
+
+function addMsg(convoId, msg) {
+  const c=convos.find(c=>c.id===convoId);
+  if(!c) return;
+  c.msgs.push(msg);
+  if(activeConvoId===convoId) {
+    renderChatMsgs(c);
+  } else {
+    c.unread++;
+    updateMsgBadge();
+  }
+}
+
+function sendMsg() {
+  const input=document.getElementById('chat-input');
+  const text=input.value.trim();
+  if(!text) return;
+  const c=convos.find(c=>c.id===activeConvoId);
+  if(!c) return;
+  addMsg(activeConvoId,{id:'m'+Date.now(),from:'me',type:'text',text,t:new Date()});
+  input.value='';
+  input.style.height='auto';
+  document.getElementById('send-btn').classList.remove('active');
+  // Simulate reply
+  setTimeout(()=>{
+    c.typing=true;
+    if(activeConvoId===c.id) renderChatMsgs(c);
+  },600);
+  setTimeout(()=>{
+    c.typing=false;
+    const replies=["That's a great perspective on risk management.","Interesting — have you backtested that thesis?","What's your time horizon on that position?","Completely agree. The compounding effect is underrated.","I see it differently, but I'd love to hear more."];
+    addMsg(activeConvoId,{id:'r'+Date.now(),from:c.profileId,type:'text',text:replies[Math.floor(Math.random()*replies.length)],t:new Date()});
+  },2200);
+}
+
+function sendQuick(el) {
+  const c=convos.find(c=>c.id===activeConvoId);
+  if(!c) return;
+  addMsg(activeConvoId,{id:'q'+Date.now(),from:'me',type:'text',text:el.textContent,t:new Date()});
+  setTimeout(()=>{
+    c.typing=true;
+    if(activeConvoId===c.id) renderChatMsgs(c);
+  },500);
+  setTimeout(()=>{
+    c.typing=false;
+    const replies=["Great question! I'm currently focused on dividend growers.","I'm cautiously bullish — the macro signals are mixed.","Dividend all the way. Yield on cost is my favourite metric.","HDFC Bank — wide moat, consistent management. You?"];
+    addMsg(activeConvoId,{id:'r'+Date.now(),from:c.profileId,type:'text',text:replies[Math.floor(Math.random()*replies.length)],t:new Date()});
+  },2000);
+}
+
+function shareStock() {
+  const stocks=[
+    {sym:'NIFTY',name:'Nifty 50 Index',price:'₹22,450',change:'+₹180',pct:'+0.81%',pos:true},
+    {sym:'HDFCBANK',name:'HDFC Bank',price:'₹1,642',change:'+₹18',pct:'+1.12%',pos:true},
+    {sym:'BTC',name:'Bitcoin',price:'$67,200',change:'-$420',pct:'-0.62%',pos:false},
+  ];
+  const s=stocks[Math.floor(Math.random()*stocks.length)];
+  addMsg(activeConvoId,{id:'s'+Date.now(),from:'me',type:'stock',stock:s,t:new Date()});
+}
+
+function onInputChange(el) {
+  el.style.height='auto';
+  el.style.height=Math.min(el.scrollHeight,90)+'px';
+  document.getElementById('send-btn').classList.toggle('active',el.value.trim().length>0);
+}
+function onInputKey(e) {
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}
+}
+
+/* ═══════════════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════════════ */
+function timeAgo(date) {
+  const diff=Date.now()-new Date(date).getTime();
+  const mins=Math.floor(diff/60000);
+  if(mins<1)return'Just now';if(mins<60)return`${mins}m`;
+  const hrs=Math.floor(mins/60);if(hrs<24)return`${hrs}h`;
+  const days=Math.floor(hrs/24);return`${days}d`;
+}
+function escHtml(s=''){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+/* ─── Filter chip toggle ─── */
+document.querySelectorAll('.filter-chip').forEach(c=>{
+  c.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-chip').forEach(x=>x.classList.remove('active'));
+    c.classList.add('active');
+  });
+});
+
+/* ─── Archetype card gradient ─── */
+const myAt = ARCHETYPES['architect'];
+const acCard = document.getElementById('my-archetype-card');
+acCard.style.background = `linear-gradient(150deg,${myAt.grad[0]},${myAt.grad[1]})`;
+
+/* ─── INIT ─── */
+renderDeck();
+updateMsgBadge();
+</script>
+</body>
+</html>
